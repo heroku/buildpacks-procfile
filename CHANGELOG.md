@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [4.2.5] - 2026-12-01
+
 ### Changed
 
 - Updated libcnb to 0.32.2, which fixes `buildpack.on_error()` events not being exported in traces. ([#345](https://github.com/heroku/buildpacks-procfile/pull/345))
@@ -153,7 +155,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Initial release of Rust procfile buildpack, the old Go buildpack is now archived.
 - Re-write logic of Procfile parsing to match Heroku's behavior, which has different behavior from the Go version (that assumed that a Procfile was YAML syntax).
 
-[unreleased]: https://github.com/heroku/buildpacks-procfile/compare/v4.2.4...HEAD
+[unreleased]: https://github.com/heroku/buildpacks-procfile/compare/v4.2.5...HEAD
+[4.2.5]: https://github.com/heroku/buildpacks-procfile/compare/v4.2.4...v4.2.5
 [4.2.4]: https://github.com/heroku/buildpacks-procfile/compare/v4.2.3...v4.2.4
 [4.2.3]: https://github.com/heroku/buildpacks-procfile/compare/v4.2.2...v4.2.3
 [4.2.2]: https://github.com/heroku/buildpacks-procfile/compare/v4.2.1...v4.2.2
