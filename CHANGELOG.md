@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+
+- Updated libcnb to 0.32.2, which fixes `buildpack.on_error()` events not being exported in traces. ([#345](https://github.com/heroku/buildpacks-procfile/pull/345))
+
 ## [4.2.4] - 2026-10-05
 
 ### Changed
