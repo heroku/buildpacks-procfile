@@ -8,15 +8,28 @@ use indoc::indoc;
 use libcnb_test::{
     BuildConfig, ContainerConfig, PackResult, TestRunner, assert_contains, assert_empty,
 };
+use std::path::Path;
+
+const BUILDER: &str = "heroku/builder:26";
+
+fn default_build_config(fixture_path: impl AsRef<Path>) -> BuildConfig {
+    let mut config = BuildConfig::new(BUILDER, fixture_path);
+
+    // `heroku/builder:26` is multi-arch, so the buildpack must be compiled for the host's arch.
+    let target_triple = if cfg!(target_arch = "aarch64") {
+        "aarch64-unknown-linux-musl"
+    } else {
+        "x86_64-unknown-linux-musl"
+    };
+    config.target_triple(target_triple);
+    config
+}
 
 #[test]
 #[ignore = "integration test"]
 fn test_web_and_worker_procfile() {
     TestRunner::default().build(
-        BuildConfig::new(
-            "heroku/builder:22",
-            "tests/fixtures/web_and_worker_procfile",
-        ),
+        default_build_config("tests/fixtures/web_and_worker_procfile"),
         |context| {
             assert_contains!(
                 context.pack_stdout,
@@ -50,7 +63,7 @@ fn test_web_and_worker_procfile() {
 #[ignore = "integration test"]
 fn test_worker_only_procfile() {
     TestRunner::default().build(
-        BuildConfig::new("heroku/builder:22", "tests/fixtures/worker_only_procfile"),
+        default_build_config("tests/fixtures/worker_only_procfile"),
         |context| {
             assert_contains!(
                 context.pack_stdout,
@@ -78,10 +91,7 @@ fn test_worker_only_procfile() {
 #[ignore = "integration test"]
 fn test_multiple_non_web_procfile() {
     TestRunner::default().build(
-        BuildConfig::new(
-            "heroku/builder:22",
-            "tests/fixtures/multiple_non_web_procfile",
-        ),
+        default_build_config("tests/fixtures/multiple_non_web_procfile"),
         |context| {
             assert_contains!(
                 context.pack_stdout,
@@ -124,10 +134,7 @@ fn test_multiple_non_web_procfile() {
 // Tests use of compound bash commands, both quote styles, nested quoting and variable interpolation.
 fn test_complex_command_procfile() {
     TestRunner::default().build(
-        BuildConfig::new(
-            "heroku/builder:22",
-            "tests/fixtures/complex_command_procfile",
-        ),
+        default_build_config("tests/fixtures/complex_command_procfile"),
         |context| {
             context.start_container(ContainerConfig::new().env("PORT", "12345"), |container| {
                 let log_output = container.logs_wait();
@@ -146,7 +153,7 @@ fn test_complex_command_procfile() {
 // to the supported Procfile syntax.
 fn test_not_yaml_procfile() {
     TestRunner::default().build(
-        BuildConfig::new("heroku/builder:22", "tests/fixtures/not_yaml_procfile"),
+        default_build_config("tests/fixtures/not_yaml_procfile"),
         |context| {
             assert_contains!(
                 context.pack_stdout,
@@ -172,7 +179,7 @@ fn test_not_yaml_procfile() {
 #[ignore = "integration test"]
 fn test_empty_procfile() {
     TestRunner::default().build(
-        BuildConfig::new("heroku/builder:22", "tests/fixtures/empty_procfile"),
+        default_build_config("tests/fixtures/empty_procfile"),
         |context| {
             assert_contains!(
                 context.pack_stdout,
@@ -193,7 +200,7 @@ fn test_empty_procfile() {
 #[ignore = "integration test"]
 fn test_missing_procfile() {
     TestRunner::default().build(
-        BuildConfig::new("heroku/builder:22", "tests/fixtures/missing_procfile")
+        default_build_config("tests/fixtures/missing_procfile")
             .expected_pack_result(PackResult::Failure),
         |context| {
             assert_contains!(
@@ -208,10 +215,7 @@ fn test_missing_procfile() {
 #[ignore = "integration test"]
 fn test_process_overrides() {
     TestRunner::default().build(
-        BuildConfig::new(
-            "heroku/builder:22",
-            "tests/fixtures/web_and_worker_procfile",
-        ),
+        default_build_config("tests/fixtures/web_and_worker_procfile"),
         |context| {
             // Test that the default process command can be overridden.
             // i.e.: `docker run myapp "echo foo"`
